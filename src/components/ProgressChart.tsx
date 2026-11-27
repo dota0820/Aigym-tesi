@@ -47,7 +47,7 @@ export default function ProgressChart({ items }: { items: ExerciseProgress[] }) 
           </span>
           {delta !== 0 && (
             <span
-              className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+              className={`rounded-full px-2 py-0.5 text-xs font-bold ${
                 delta > 0 ? "bg-mint-soft text-mint" : "bg-primary-soft text-deep"
               }`}
             >
@@ -55,7 +55,7 @@ export default function ProgressChart({ items }: { items: ExerciseProgress[] }) 
             </span>
           )}
         </div>
-        <div className="flex rounded-full bg-bg p-0.5 text-[11px] font-semibold">
+        <div className="flex rounded-full bg-bg p-0.5 text-xs font-semibold">
           <button
             type="button"
             onClick={() => setMetric("weight")}
@@ -119,7 +119,7 @@ export default function ProgressChart({ items }: { items: ExerciseProgress[] }) 
         <path
           d={linePath}
           fill="none"
-          stroke="var(--c-primary)"
+          stroke="var(--c-deep)"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -134,7 +134,7 @@ export default function ProgressChart({ items }: { items: ExerciseProgress[] }) 
                 cy={c.y}
                 r={i === coords.length - 1 ? 4.2 : 2.8}
                 fill={i === coords.length - 1 ? "var(--c-primary)" : "var(--c-card)"}
-                stroke="var(--c-primary)"
+                stroke="var(--c-deep)"
                 strokeWidth="2"
               />
               {isEdge && (

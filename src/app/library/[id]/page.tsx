@@ -160,12 +160,12 @@ function Detail() {
                 {sub ? ` › ${sub.label}` : ""}
               </span>
               {custom && (
-                <span className="rounded-full bg-mint-soft px-2 py-0.5 text-[11px] text-mint">
+                <span className="rounded-full bg-mint-soft px-2 py-0.5 text-xs text-mint">
                   {e.sourcePlatform ? `${e.sourcePlatform}` : "自定义动作"}
                 </span>
               )}
             </div>
-            <h1 className="text-2xl font-bold tracking-tight">{e.name}</h1>
+            <h1 className="text-[28px] font-extrabold leading-tight tracking-tight">{e.name}</h1>
             <p className="text-sm text-sub">
               {e.nameEn ? `${e.nameEn} · ` : ""}新手起始 {e.startWeight}
             </p>

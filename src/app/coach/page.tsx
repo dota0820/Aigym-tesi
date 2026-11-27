@@ -10,6 +10,7 @@ import PlanCard from "@/components/PlanCard";
 import {
   abortCoach,
   fileToJpegDataUrl,
+  isCoachBusy,
   sendToCoach,
   useCoachBusy,
   useCoachToolStatus,
@@ -94,6 +95,7 @@ function Coach() {
   const fileRef = useRef<HTMLInputElement>(null);
   const boxRef = useRef<HTMLTextAreaElement>(null);
   const sentQ = useRef<string | null>(null);
+  const didFreshMount = useRef(false);
   const dictPrefixRef = useRef("");
   const dictation = useDictation((t) => {
     const prefix = dictPrefixRef.current;
@@ -101,6 +103,14 @@ function Coach() {
   });
 
   const q = params.get("q");
+  useEffect(() => {
+    if (didFreshMount.current) return;
+    didFreshMount.current = true;
+    if (!q && !isCoachBusy()) {
+      startNewChatThread();
+    }
+  }, [q]);
+
   useEffect(() => {
     if (!q || sentQ.current === q) return;
     sentQ.current = q;
@@ -198,7 +208,7 @@ function Coach() {
           >
             <Icon name="menu" size={18} />
             {threads.length > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-white">
+              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-xs font-bold text-white">
                 {threads.length}
               </span>
             )}
@@ -528,7 +538,7 @@ function Coach() {
               )}
             </button>
           </div>
-          <p className="mt-1.5 text-center text-[11px] text-sub">
+          <p className="mt-1.5 text-center text-xs text-sub">
             AI 仅供参考，不适请停止
           </p>
         </div>
