@@ -4,6 +4,7 @@ import { btnGhost, Card, input, SubPage } from "@/components/ui";
 import {
   exportRootBackup,
   importRootBackup,
+  localDateStr,
   setState,
   useApp,
   useHydrated,
@@ -20,11 +21,12 @@ export default function MeDataPage() {
     const blob = new Blob([JSON.stringify(exportRootBackup(), null, 2)], {
       type: "application/json",
     });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `健身记录-${new Date().toISOString().slice(0, 10)}.json`;
+    a.href = url;
+    a.download = `健身记录-${localDateStr()}.json`;
     a.click();
-    URL.revokeObjectURL(a.href);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   async function importData(file: File) {
@@ -63,7 +65,7 @@ export default function MeDataPage() {
   return (
     <SubPage title="口令与备份">
       <Card className="space-y-3">
-        <div className="text-sm font-semibold">访问口令</div>
+        <div className="text-sm font-bold">访问口令</div>
         <p className="text-sm text-sub">
           如果部署时设置了口令，在这里填一次，AI 教练和营养师才能用。
         </p>
@@ -78,13 +80,13 @@ export default function MeDataPage() {
         />
         {profile.passcode.trim().startsWith("sk-or-") && (
           <p className="rounded-xl bg-mint-soft px-3 py-2 text-xs text-mint">
-            检测到你填入的是 OpenRouter API Key，已自动为你启用 AI 功能！（也可在「我的 → AI 模型」查看）
+            ✓ 检测到你填入的是 OpenRouter API Key，已自动为你启用 AI 功能！（也可在「我的 → AI 模型」查看）
           </p>
         )}
       </Card>
 
       <Card className="space-y-2.5">
-        <div className="text-sm font-semibold">数据备份</div>
+        <div className="text-sm font-bold">数据备份</div>
         <p className="text-sm text-sub">
           当前共有 {profiles.length} 个人物档案（当前人物：{workouts.length} 次训练 · {meals.length} 条饮食 · 共享 {customExercises.length} 个自导入动作），数据只保存在这台设备的浏览器里。换手机或清理浏览器数据前，记得先导出备份。
         </p>

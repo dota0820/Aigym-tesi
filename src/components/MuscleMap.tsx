@@ -2,8 +2,7 @@
 import Model, { type IExerciseData } from "react-body-highlighter";
 import { MUSCLE_LABEL, type Muscle } from "@/lib/types";
 
-const PRIMARY = "#e8615a";
-const SECONDARY = "#f6b8a8";
+import { themeColors, useTheme } from "@/lib/theme";
 
 /** Front + back body diagram with the target muscles coloured in. */
 export default function MuscleMap({
@@ -13,6 +12,8 @@ export default function MuscleMap({
   primary: Muscle[];
   secondary: Muscle[];
 }) {
+  useTheme(); // re-render when the theme changes
+  const { muscle: PRIMARY, muscle2: SECONDARY, body: BODY } = themeColors();
   // The diagram colours by "frequency": 2 = primary, 1 = secondary.
   const data: IExerciseData[] = [
     { name: "primary", muscles: primary, frequency: 2 },
@@ -26,7 +27,7 @@ export default function MuscleMap({
             <Model
               type={type}
               data={data}
-              bodyColor="#e6dfd8"
+              bodyColor={BODY}
               highlightedColors={[SECONDARY, PRIMARY]}
               style={{ width: "100%", maxWidth: 150, margin: "0 auto", padding: 0 }}
               svgStyle={{ pointerEvents: "none" }}

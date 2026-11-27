@@ -27,6 +27,12 @@ export interface Guide {
   steps: string[];
   mistakes: string[];
   feel: string;
+  /** Extras the coach supplies for exercises outside the library. */
+  cues?: string[];
+  group?: string;
+  primary?: string[];
+  secondary?: string[];
+  startWeight?: string;
 }
 
 export type Muscle =
@@ -157,6 +163,8 @@ export interface PlanItem {
   weight?: string;
   note?: string;
   custom?: Guide;
+  /** How many reps to leave in the tank on each set (RIR). */
+  targetRir?: number;
 }
 
 export interface Plan {
@@ -172,6 +180,8 @@ export interface SetLog {
   weight: number | null;
   reps: number | null;
   done: boolean;
+  /** Reps in reserve after the set: 0 = could not do another, 4 = four or more. */
+  rir?: number | null;
 }
 
 export interface WorkoutExercise {
@@ -182,6 +192,10 @@ export interface WorkoutExercise {
   restSec?: number;
   note?: string;
   custom?: Guide;
+  /** Target reps in reserve, from the coach's plan. */
+  targetRir?: number;
+  /** Target rep range, e.g. [10, 12]. */
+  repRange?: [number, number];
   sets: SetLog[];
 }
 
@@ -203,6 +217,8 @@ export interface Workout {
   feeling?: number;
   notes?: string;
   watch?: WatchData;
+  /** Epoch ms when the current rest countdown ends (cleared on finish). */
+  restEnd?: number | null;
 }
 
 export type MealType = "breakfast" | "lunch" | "dinner" | "snack";
@@ -279,8 +295,6 @@ export interface Profile {
   nutritionTarget?: NutritionTargets;
 }
 
-export type Lang = "zh" | "en";
-
 export interface ChatMsg {
   id: string;
   role: "user" | "assistant";
@@ -290,6 +304,8 @@ export interface ChatMsg {
   plan?: Plan;
   logged?: string;
   mealLogged?: string;
+  /** Name of an exercise the coach added to the user's library in this message. */
+  exerciseAdded?: string;
   choices?: string[];
   ts: string;
 }
@@ -300,7 +316,6 @@ export interface PersonWorkspace {
   active: Workout | null;
   workouts: Workout[];
   chat: ChatMsg[];
-  detectiveChat: ChatMsg[];
   meals: MealLog[];
 }
 
@@ -312,10 +327,8 @@ export interface AppState {
   active: Workout | null;
   workouts: Workout[];
   chat: ChatMsg[];
-  detectiveChat: ChatMsg[];
   customExercises: CustomExercise[];
   meals: MealLog[];
   aiModel: string;
   openRouterKey: string;
-  lang: Lang;
 }

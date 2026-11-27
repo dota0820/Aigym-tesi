@@ -3,10 +3,11 @@ import Link from "next/link";
 import { wrongFeel } from "@/lib/exercise-extras";
 import { findExerciseById, isCustomExercise } from "@/lib/exercise-lookup";
 import { videoUrl } from "@/lib/exercises";
-import { getState, useApp } from "@/lib/store";
+import { getState, safeHttpUrl, useApp } from "@/lib/store";
 import type { CustomExercise, Exercise, Guide as G } from "@/lib/types";
 import AttachmentTip from "./AttachmentTip";
 import ExerciseCover from "./ExerciseCover";
+import MuscleMap from "./MuscleMap";
 
 export function guideFor(
   item: { exerciseId?: string; custom?: G },
@@ -28,12 +29,15 @@ export default function Guide({
   name,
   nameEn,
   showAnim = true,
+  showMuscles = true,
 }: {
   guide: G;
   name: string;
   nameEn?: string;
   /** Show the looping demo photos / custom cover when the guide is a library exercise. */
   showAnim?: boolean;
+  /** Show the body diagram of the muscles this exercise works. */
+  showMuscles?: boolean;
 }) {
   const { customExercises } = useApp();
   const lib: Exercise | CustomExercise | undefined =
@@ -53,7 +57,7 @@ export default function Guide({
             {lib.cues.map((c, i) => (
               <li
                 key={i}
-                className="flex items-center gap-3 rounded-2xl bg-primary-soft px-3 py-3 text-[18px] font-semibold leading-snug"
+                className="flex items-center gap-3 rounded-2xl bg-primary-soft px-3 py-3 text-[18px] font-bold leading-snug"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-base text-white">
                   {i + 1}
@@ -62,6 +66,15 @@ export default function Guide({
               </li>
             ))}
           </ol>
+        </div>
+      )}
+
+      {showMuscles && lib && lib.primary?.length > 0 && (
+        <div>
+          <Label>练到身体哪里</Label>
+          <div className="mt-2 rounded-2xl border border-line p-3">
+            <MuscleMap primary={lib.primary} secondary={lib.secondary ?? []} />
+          </div>
         </div>
       )}
 
@@ -74,7 +87,7 @@ export default function Guide({
       </div>
 
       <div className="rounded-2xl bg-mint-soft px-3 py-2.5 text-[16px] leading-relaxed text-mint">
-        <span className="font-semibold">哪里该有感觉:</span>
+        <span className="font-bold">哪里该有感觉:</span>
         {guide.feel}
       </div>
 
@@ -86,7 +99,7 @@ export default function Guide({
         <ol className="space-y-3 px-3 pb-3">
           {guide.steps.map((s, i) => (
             <li key={i} className="flex gap-2.5 text-[17px] leading-[1.7]">
-              <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[13px] font-semibold text-primary">
+              <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[13px] font-bold text-deep">
                 {i + 1}
               </span>
               <span>{s}</span>
@@ -113,39 +126,29 @@ export default function Guide({
 
       {lib && wrongFeel(lib).length > 0 && (
         <div>
-          <Label>感觉不对?点一下问动作侦探 / 教练</Label>
+          <Label>感觉不对?点一下问教练</Label>
           <div className="mt-2 space-y-2">
             {wrongFeel(lib).map((w) => (
               <Link
                 key={w}
-                href={`/detective?exercise=${encodeURIComponent(lib.id)}&q=${encodeURIComponent(`我做${lib.name}(${lib.nameEn || lib.name})的时候,${w}。请用动作侦探流程帮我排查原因并调整。`)}`}
-                className="flex items-center justify-between gap-2 rounded-2xl border border-primary/40 bg-white px-3 py-3 text-[16px] font-semibold text-primary active:scale-[0.99]"
+                href={`/coach?q=${encodeURIComponent(`我做${lib.name}(${lib.nameEn || lib.name})的时候,${w}。是哪里做错了?怎么改?`)}`}
+                className="flex items-center justify-between gap-2 rounded-2xl border border-primary/40 bg-surface px-3 py-3 text-[16px] font-semibold text-deep active:scale-[0.99]"
               >
                 <span>{w}?</span>
-                <span className="shrink-0 text-sm">侦探排查 ›</span>
+                <span className="shrink-0 text-sm">问教练 ›</span>
               </Link>
             ))}
           </div>
         </div>
       )}
 
-      {lib && (
-        <Link
-          href={`/detective?exercise=${encodeURIComponent(lib.id)}`}
-          className="flex items-center justify-between gap-2 rounded-2xl border border-mint/40 bg-mint-soft/50 px-3 py-3 text-[15px] font-semibold text-mint active:scale-[0.99]"
-        >
-          <span>打开「AI 动作侦探」排查发力或上传视频</span>
-          <span className="shrink-0 text-sm">进入 ›</span>
-        </Link>
-      )}
-
       <div className="flex flex-wrap gap-4">
-        {sourceUrl && (
+        {safeHttpUrl(sourceUrl) && (
           <a
-            href={sourceUrl}
+            href={safeHttpUrl(sourceUrl)}
             target="_blank"
-            rel="noreferrer"
-            className="inline-block text-[15px] font-semibold text-primary underline underline-offset-2"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-10 items-center text-[15px] font-semibold text-deep underline underline-offset-2"
           >
             ▶ 打开原视频 ({sourcePlatform || "来源"})
           </a>
@@ -153,8 +156,8 @@ export default function Guide({
         <a
           href={videoUrl(name, nameEn)}
           target="_blank"
-          rel="noreferrer"
-          className="inline-block text-[15px] font-semibold text-primary underline underline-offset-2"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-10 items-center text-[15px] font-semibold text-deep underline underline-offset-2"
         >
           ▶ YouTube 搜示范视频
         </a>
